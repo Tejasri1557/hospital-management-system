@@ -1,3 +1,4 @@
+import API_URL from '../config';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
@@ -38,7 +39,7 @@ const SignUp = () => {
     e.preventDefault();
     if (validateForm()) {
       try {
-        const response = await fetch('http://localhost:5000/api/signup', {
+        const response = await fetch(API_URL + '/api/signup', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -55,7 +56,6 @@ const SignUp = () => {
           navigate('/login');
         } else {
           const errorData = await response.json();
-          console.log('Error data:', errorData); // Add this line to log the error data
           setErrors({ ...errors, submit: errorData.error });
         }
       } catch (error) {
