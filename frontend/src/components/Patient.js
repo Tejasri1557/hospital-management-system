@@ -1,5 +1,6 @@
+import API_URL from '../config';
 import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, FileText, User, Users, ChevronDown, Home, UserCircle, Calendar as CalendarIcon, Eye, EyeOff, Hospital } from 'lucide-react';
+import { Calendar, Clock, FileText, User, Users, ChevronDown, Home, UserCircle, CalendarIcon, Hospital } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const Button = ({ children, variant = 'primary', className = '', ...props }) => (
@@ -100,7 +101,7 @@ export default function PatientDashboard() {
         navigate('/login');
         return;
       }
-      const response = await fetch('http://localhost:5000/api/patient/profile', {
+      const response = await fetch(API_URL + '/api/patient/profile', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -124,7 +125,7 @@ export default function PatientDashboard() {
         navigate('/login');
         return;
       }
-      const response = await fetch('http://localhost:5000/api/doctor/all', {
+      const response = await fetch(API_URL + '/api/doctor/all', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -144,7 +145,7 @@ export default function PatientDashboard() {
     if (!doctorId || !date) return;
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5000/api/patient/available-slots?doctorId=${doctorId}&date=${date}`, {
+      const response = await fetch(`${API_URL}/api/patient/available-slots?doctorId=${doctorId}&date=${date}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -167,14 +168,13 @@ export default function PatientDashboard() {
         navigate('/login');
         return;
       }
-      const response = await fetch('http://localhost:5000/api/patient/appointments', {
+      const response = await fetch(API_URL + '/api/patient/appointments', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
       if (response.ok) {
         const data = await response.json();
-        console.log('Fetched appointments:', data); // Add this line for debugging
         setAppointments(data);
       } else {
         console.error('Failed to fetch appointments');
@@ -191,7 +191,7 @@ export default function PatientDashboard() {
         navigate('/login');
         return;
       }
-      const response = await fetch('http://localhost:5000/api/patient/care-team', {
+      const response = await fetch(API_URL + '/api/patient/care-team', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -214,7 +214,7 @@ export default function PatientDashboard() {
         navigate('/login');
         return;
       }
-      const response = await fetch('http://localhost:5000/api/patient/prescriptions', {
+      const response = await fetch(API_URL + '/api/patient/prescriptions', {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -370,7 +370,7 @@ export default function PatientDashboard() {
     const handleSave = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch('http://localhost:5000/api/patient/profile', {
+        const response = await fetch(API_URL + '/api/patient/profile', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -461,7 +461,7 @@ export default function PatientDashboard() {
       e.preventDefault();
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch('http://localhost:5000/api/patient/book-appointment', {
+        const response = await fetch(API_URL + '/api/patient/book-appointment', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -470,7 +470,7 @@ export default function PatientDashboard() {
           body: JSON.stringify(appointmentData)
         });
         if (response.ok) {
-          const result = await response.json();
+          await response.json();
           alert('Appointment booked successfully');
           setAppointmentData({
             doctorId: '',

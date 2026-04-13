@@ -15,7 +15,7 @@ const auth = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, 'your_jwt_secret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
     next();
   } catch (error) {
@@ -98,8 +98,8 @@ router.get('/patients-with-appointments', auth, async (req, res) => {
 
 router.get('/available-slots', auth, async (req, res) => {
   try {
-    const { patientId, date } = req.query;
-    const doctorId = req.user.id; // Assuming the doctor is making the request
+    const { date } = req.query;
+    const doctorId = req.user.id;
 
     // Fetch booked appointments for the given doctor and date
     const bookedAppointments = await Appointment.find({ doctorId, date });
@@ -144,9 +144,6 @@ router.post('/prescribe-medication', auth, async (req, res) => {
     const { patientId, medication, dosage, frequency } = req.body;
     const doctorId = req.user.id; // Assuming the doctor is making the request
 
-    console.log('Request body:', req.body);
-    console.log('Doctor ID:', doctorId);
-
     const prescription = new Prescription({
       patientId,
       doctorId,
@@ -156,12 +153,10 @@ router.post('/prescribe-medication', auth, async (req, res) => {
     });
 
     const savedPrescription = await prescription.save();
-    console.log('Saved prescription:', savedPrescription);
-
     res.status(201).json({ message: 'Medication prescribed successfully', prescription: savedPrescription });
   } catch (error) {
-    // console.error('Error prescribing medication:', error);
-    // res.status(500).send({ error: 'Server error' });
+    console.error('Error prescribing medication:', error);
+    res.status(500).send({ error: 'Server error' });
   }
 });
 
@@ -204,8 +199,8 @@ router.delete('/prescriptions/:id', auth, async (req, res) => {
     }
     res.json({ message: 'Prescription deleted successfully' });
   } catch (error) {
-    // console.error('Error deleting prescription:', error);
-    // res.status(500).send({ error: 'Server error', details: error.message });
+    console.error('Error deleting prescription:', error);
+    res.status(500).send({ error: 'Server error' });
   }
 });
 

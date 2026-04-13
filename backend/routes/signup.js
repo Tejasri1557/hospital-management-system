@@ -4,12 +4,11 @@ const User = require('../models/User');
 const router = express.Router();
 
 router.post('/', async (req, res) => {
-  const { firstName, lastName, email, password, role } = req.body;
-
-  console.log('Received data:', req.body); // Add this line to log the request body
+  const { firstName, lastName, email, password } = req.body;
 
   try {
-    const user = new User({ firstName, lastName, email, password, role });
+    // Only patients can self-register; doctors and admins are created by admins
+    const user = new User({ firstName, lastName, email, password, role: 'patient' });
     await user.save();
     res.status(201).send({ message: 'User registered successfully' });
   } catch (error) {
